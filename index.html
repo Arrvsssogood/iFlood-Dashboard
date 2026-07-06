@@ -5,21 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>iFlood · LGU Dashboard</title>
 
-    <!-- ===== CSS ===== -->
     <link rel="stylesheet" href="css/styles.css" />
     <link rel="stylesheet" href="css/components.css" />
 
-    <!-- ===== EXTERNAL ===== -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
 <body>
-
-    <!-- ===== PHONE CHASSIS ===== -->
     <div class="phone-case">
         <div class="phone-screen">
 
-            <!-- STATUS BAR -->
             <div class="status-bar">
                 <span class="time" id="statusTime">9:41</span>
                 <div class="status-icons">
@@ -29,11 +24,10 @@
                 </div>
             </div>
 
-            <!-- HEADER -->
             <header class="dashboard-header">
                 <div class="header-left">
                     <div class="logo">
-                        <img src="assets/logo.svg" alt="iFlood" />
+                        <img src="assets/iFLOOD.svg" alt="iFlood" />
                     </div>
                     <div class="title">
                         <h1>iFlood</h1>
@@ -52,19 +46,12 @@
                 </div>
             </header>
 
-            <!-- MAIN CONTENT -->
             <div class="main-content" id="mainContent">
 
-                <!-- TAB PANELS -->
                 <div class="tab-panels">
 
-                    <!-- ===== OVERVIEW ===== -->
                     <div class="tab-panel active" id="panel-overview">
                         <div class="stat-grid" id="statGrid"></div>
-
-                        <div class="overview-note">
-                            Tap an alert or victim card to open their route on the map.
-                        </div>
 
                         <div class="section-title">
                             <h3>Recent Alerts</h3>
@@ -73,7 +60,6 @@
                         <div class="notif-feed" id="notifFeed"></div>
                     </div>
 
-                    <!-- ===== MAP ===== -->
                     <div class="tab-panel" id="panel-map">
                         <div class="section-title">
                             <h3>Priority Map</h3>
@@ -90,10 +76,9 @@
                         <div class="map-stats" id="mapStats"></div>
                     </div>
 
-                    <!-- ===== VICTIMS ===== -->
                     <div class="tab-panel" id="panel-victims">
                         <div class="section-title">
-                            <h3>Victims &amp; Priority</h3>
+                            <h3>Emergency Priority</h3>
                             <span class="more-link">Filter</span>
                         </div>
                         <div class="overview-note">
@@ -103,12 +88,7 @@
                         <div class="victim-list" id="victimList"></div>
                     </div>
 
-                </div><!-- /tab-panels -->
-
-            </div><!-- /main-content -->
-
-            <!-- BOTTOM NAV -->
-            <nav class="bottom-nav">
+                </div></div><nav class="bottom-nav">
                 <button class="nav-item active" data-tab="panel-overview">
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 0 0-8 8 7.9 7.9 0 0 0 1.5 4.7l1.4-1.4A6 6 0 1 1 18 12c0 1-.26 1.95-.72 2.78l1.44 1.44A8 8 0 0 0 12 4Zm-.75 4.2 4.2 4.2-1.4 1.4-4.2-4.2 1.4-1.4Zm.75 1.8a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg>
                     <span>Overview</span>
@@ -119,25 +99,15 @@
                 </button>
                 <button class="nav-item" data-tab="panel-victims">
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11a4 4 0 1 0-3.95-4.63A4 4 0 0 0 16 11Zm-8 1a3 3 0 1 0-2.95-3.52A3 3 0 0 0 8 12Zm0 2c-3.33 0-6 1.72-6 4v1h8v-1c0-.98.3-1.88.8-2.64A8 8 0 0 0 8 14Zm8 0c-1.6 0-3 .39-4.1 1.02A5.99 5.99 0 0 1 14 19v1h10v-1c0-2.28-2.67-4-6-4Z"/></svg>
-                    <span>Victims</span>
+                    <span>Priority</span>
                     <span class="nav-badge">10</span>
                 </button>
             </nav>
 
-        </div><!-- /phone-screen -->
-    </div><!-- /phone-case -->
-
-    <!-- ===== SCRIPTS ===== -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
-    </script>
-    <script src="js/data.js">
-    </script>
-    <script src="js/map.js">
-    </script>
-    <script src="js/ui.js">
-    </script>
-    <script src="js/app.js">
-    </script>
-
+        </div></div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
 </body>
 </html>

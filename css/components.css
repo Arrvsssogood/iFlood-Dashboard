@@ -667,6 +667,7 @@
     font-size: 18px;
     font-weight: 800;
     box-shadow: 0 0 18px rgba(255, 255, 255, 0.12);
+}
 .map-stat .value.red {
     color: var(--red);
 }
@@ -915,6 +916,4 @@
 }
 .leaflet-tile-pane {
     filter: brightness(0.85) saturate(0.7);
-}
-
 }

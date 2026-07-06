@@ -33,7 +33,7 @@ const MapModule = (function() {
         const color = COLORS[point.type] || COLORS.safe;
         return `
             <div class="map-pin" style="--pin-color:${color};">
-                <i class="fa-solid ${point.icon}"></i>
+                <i class="${point.icon}"></i>
             </div>
         `;
     }
