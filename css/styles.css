@@ -61,6 +61,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
+    height: 100vh;
     min-height: 100vh;
     min-width: 100vw;
     overflow: hidden;
@@ -84,7 +85,7 @@ body {
 .phone-case {
     height: 95vh;
     max-height: 820px;
-    width: auto;
+    width: min(calc((95vh - 20px) * 375 / 812), calc(100vw - 32px), 390px);
     aspect-ratio: 375 / 812;
     background: #0A0E14;
     border-radius: 44px;
@@ -103,6 +104,7 @@ body {
     position: relative;
     display: flex;
     flex-direction: column;
+    min-height: 0;
 }
 
 /* ----- STATUS BAR ----- */
@@ -129,6 +131,21 @@ body {
 }
 .status-icons i {
     font-size: 11px;
+}
+.app-icon {
+    width: 1em;
+    height: 1em;
+    display: inline-block;
+    flex-shrink: 0;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+    vertical-align: -0.125em;
+}
+.app-icon path {
+    vector-effect: non-scaling-stroke;
 }
 
 /* ----- HEADER ----- */
@@ -249,6 +266,7 @@ body {
 /* ----- MAIN CONTENT ----- */
 .main-content {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
     padding: 0 16px 80px 16px;
@@ -266,6 +284,7 @@ body {
 .tab-panels {
     position: relative;
     width: 100%;
+    min-height: 100%;
 }
 .tab-panel {
     display: none;

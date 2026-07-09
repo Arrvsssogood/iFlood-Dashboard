@@ -1,5 +1,5 @@
 /* ============================================================
-   iFlood LGU Dashboard — UI Rendering Module
+   iFlood LGU Dashboard - UI Rendering Module
    ============================================================ */
 
 const UI = (function() {
@@ -13,18 +13,6 @@ const UI = (function() {
         return map[status] || 'safe';
     }
 
-    // Returns structural classes matching setup requirements
-    function getStatusIcon(status) {
-        const map = {
-            sos: 'fa-triangle-exclamation',
-            trapped: 'fa-house',
-            injured: 'fa-suitcase-medical',
-            safe: 'fa-shield-halved',
-            rescued: 'fa-circle-check'
-        };
-        return map[status] || 'fa-user';
-    }
-
     function priorityLabel(p) {
         return p <= 1 ? 'Critical' : p === 2 ? 'High' : p === 3 ? 'Medium' : 'Low';
     }
@@ -32,6 +20,31 @@ const UI = (function() {
     function formatTime() {
         const d = new Date();
         return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+    }
+
+    function icon(name, className = 'app-icon') {
+        return Icon.svg(name, className);
+    }
+
+    function needLabel(need) {
+        const labels = {
+            water: 'Water',
+            food: 'Food',
+            meds: 'Meds',
+            pets: 'Pets',
+            family: 'Family',
+            pickup: 'Pickup'
+        };
+        return labels[need] || need;
+    }
+
+    function demographicLabels(victim) {
+        const labels = [];
+        if (victim.demographics.elderly) labels.push('Elderly');
+        if (victim.demographics.pwd) labels.push('PWD');
+        if (victim.demographics.infant) labels.push('Infant');
+        if (victim.demographics.pregnant) labels.push('Pregnant');
+        return labels;
     }
 
     // ---- Render: Statistics ----
@@ -42,123 +55,145 @@ const UI = (function() {
         const s = MOCK.stats;
         grid.innerHTML = `
                 <div class="stat-card blue">
-                    <i class="fa-solid fa-users stat-icon"></i>
-                    <div class="stat-label">Total Victims</div>
+                    ${icon('fa-users', 'app-icon stat-icon')}
+                    <div class="stat-label">Individuals</div>
                     <div class="stat-value">${s.totalVictims}</div>
-                    <div class="stat-change up"><i class="fa-solid fa-arrow-up"></i> Live updates</div>
+                    <div class="stat-change up">${icon('fa-arrow-up')} +${s.victimsToday} today</div>
                 </div>
                 <div class="stat-card red">
-                    <i class="fa-solid ${s.icon} stat-icon"></i>
+                    ${icon('fa-broadcast-tower', 'app-icon stat-icon')}
                     <div class="stat-label">SOS Active</div>
                     <div class="stat-value">${s.sosActive}</div>
-                    <div class="stat-change down"><i class="fa-solid fa-arrow-down"></i> ${s.sosChange} from last hr</div>
+                    <div class="stat-change down">${icon('fa-arrow-down')} ${s.sosChange} from peak</div>
+                </div>
+                <div class="stat-card green">
+                    ${icon('fa-circle-check', 'app-icon stat-icon')}
+                    <div class="stat-label">Rescued</div>
+                    <div class="stat-value">${s.rescued}</div>
+                    <div class="stat-change up">${icon('fa-arrow-up')} +${s.rescuedToday} today</div>
+                </div>
+                <div class="stat-card cyan">
+                    ${icon('fa-satellite-dish', 'app-icon stat-icon')}
+                    <div class="stat-label">Connected</div>
+                    <div class="stat-value">${s.connected}</div>
+                    <div class="stat-change neutral">${icon('fa-minus')} stable</div>
                 </div>
             `;
     }
 
-    // ---- Render: Notifications Feed ----
-    function renderNotifications(isExpanded = false) {
-        const container = $('notifFeed');
-        if (!container) return;
+    // ---- Render: Notifications ----
+    function renderNotifications(showAll = false) {
+        const feed = $('notifFeed');
+        if (!feed) return;
 
-        const list = isExpanded ? MOCK.notifications : MOCK.notifications.slice(0, 3);
-
-        container.innerHTML = list.map(n => `
-                <div class="notif-item ${n.priority === 'high' ? 'unread' : ''}" data-victim-id="${n.targetVictimId || ''}">
-                    <div class="notif-icon-box ${n.iconClass || 'blue'}">
-                        <i class="fa-solid ${n.icon}"></i>
+        const data = showAll ? MOCK.notifications : MOCK.notifications.slice(0, 4);
+        feed.innerHTML = data.map(n => `
+                <div class="notif-item is-clickable" data-target-victim-id="${n.targetVictimId || ''}" role="button" tabindex="0">
+                    <div class="n-icon ${n.iconClass}">${icon(n.icon)}</div>
+                    <div class="n-body">
+                        <div class="n-text">${n.text}</div>
+                        <div class="n-time">${icon('fa-clock')} ${n.time}</div>
                     </div>
-                    <div class="notif-details">
-                        <p>${n.text}</p>
-                        <span class="time">${n.time}</span>
-                    </div>
+                    <span class="n-priority ${n.priority}">${n.priority}</span>
                 </div>
             `).join('');
     }
 
-    // ---- Render: Victim List cards ----
-    function renderVictims(filterStatus = 'all') {
-        const container = $('victimList');
+    // ---- Render: Priority Summary ----
+    function renderPrioritySummary() {
+        const container = $('prioritySummary');
         if (!container) return;
 
-        let filtered = MOCK.victims;
-        if (filterStatus !== 'all') {
-            filtered = MOCK.victims.filter(v => v.status === filterStatus);
+        const critical = MOCK.victims.filter(v => v.priority === 1).length;
+        const medical = MOCK.victims.filter(v => v.status === 'injured' || v.needs.includes('meds')).length;
+        const ready = MOCK.victims.filter(v => v.status === 'safe' || v.status === 'rescued').length;
+
+        container.innerHTML = `
+            <div class="priority-stat red">
+                <span class="priority-stat__value">${critical}</span>
+                <span class="priority-stat__label">Critical</span>
+            </div>
+            <div class="priority-stat yellow">
+                <span class="priority-stat__value">${medical}</span>
+                <span class="priority-stat__label">Medical</span>
+            </div>
+            <div class="priority-stat green">
+                <span class="priority-stat__value">${ready}</span>
+                <span class="priority-stat__label">Ready</span>
+            </div>
+        `;
+    }
+
+    // ---- Render: Victims ----
+    function renderVictims(filter = 'all') {
+        const list = $('victimList');
+        if (!list) return;
+
+        let data = MOCK.victims;
+        if (filter !== 'all') {
+            data = data.filter(v => v.status === filter);
         }
+        data.sort((a, b) => a.priority - b.priority || b.score - a.score);
 
-        // Sort by priority score descending
-        filtered.sort((a, b) => b.score - a.score);
-
-        if (filtered.length === 0) {
-            container.innerHTML = `<div class="empty-state">No records found matching filter.</div>`;
-            return;
-        }
-
-        container.innerHTML = filtered.map(v => {
-            const sClass = statusClass(v.status);
-            const pLabel = priorityLabel(v.priority);
-            const statusIcon = getStatusIcon(v.status);
-
-            const tagsHtml = Object.entries(v.demographics)
-                .filter(([_, active]) => active)
-                .map(([key]) => `<span class="demo-tag">${key.toUpperCase()}</span>`)
-                .join('');
-
-            const needsHtml = v.needs.map(n => `<span class="need-chip">${n}</span>`).join('');
+        list.innerHTML = data.map(v => {
+            const victimIcon = v.status === 'sos' ? 'fa-triangle-exclamation' : v.status === 'trapped' ? 'fa-house' : v.status === 'injured' ? 'fa-suitcase-medical' : v.status === 'rescued' ? 'fa-circle-check' : 'fa-shield-halved';
+            const needs = v.needs.length ? v.needs : ['pickup'];
+            const needsHtml = needs.map(n => `<span class="need-pill">${needLabel(n)}</span>`).join('');
+            const demoHtml = demographicLabels(v).map(label => `<span class="demo-pill">${label}</span>`).join('');
 
             return `
-                    <div class="victim-card priority-${v.priority}" data-point-id="${v.mapPointId}">
-                        <div class="v-header">
-                            <div class="v-identity">
-                                <span class="v-status-dot ${sClass}"><i class="fa-solid ${statusIcon}"></i></span>
-                                <div>
-                                    <h4>${v.name}</h4>
-                                    <span class="v-meta">Age ${v.age} · ${v.gender} · Last signal ${v.lastComm}</span>
+                    <div class="victim-card is-clickable" data-victim-id="${v.id}" data-map-point-id="${v.mapPointId}">
+                        <div class="v-main">
+                            <div class="v-topline">
+                                <div class="v-identity">
+                                    <div class="v-avatar priority-${v.priority}">${icon(victimIcon)}</div>
+                                    <div class="v-heading">
+                                        <div class="v-name">${v.name}</div>
+                                        <div class="v-location">${icon('fa-location-dot')} ${v.location}</div>
+                                    </div>
+                                </div>
+                                <div class="v-score">
+                                    <span>${v.score}</span>
+                                    <small>AI</small>
                                 </div>
                             </div>
-                            <div class="v-score-badge">
-                                <span class="score">${v.score}</span>
-                                <span class="lbl">AI Priority</span>
-                            </div>
-                        </div>
 
-                        <div class="v-tags-row">
-                            ${tagsHtml}
-                        </div>
-
-                        <div class="v-body">
-                            <div class="info-line">
-                                <i class="fa-solid fa-location-dot"></i> <span>${v.location}</span>
+                            <div class="v-badges">
+                                <span class="v-status ${statusClass(v.status)}">${v.status.toUpperCase()}</span>
+                                <span class="v-priority priority-${v.priority}">${priorityLabel(v.priority)}</span>
+                                ${demoHtml}
                             </div>
-                            <div class="info-line">
-                                <i class="fa-solid fa-route"></i> <span class="text-truncate">${v.route}</span>
-                            </div>
-                        </div>
 
-                        <div class="v-footer">
-                            <div class="needs-row">${needsHtml}</div>
-                            <span class="p-badge p-${v.priority}">${pLabel}</span>
+                            <div class="v-meta">
+                                <span>${icon('fa-birthday-cake')} ${v.age}yr</span>
+                                <span>${icon('fa-clock')} ${v.lastComm}</span>
+                            </div>
+
+                            <div class="v-needs">${needsHtml}</div>
+                            <div class="v-route">${icon('fa-route')} <span>${v.route}</span></div>
                         </div>
+                        <div class="v-action">${icon('fa-location-dot')} Map</div>
                     </div>
                 `;
         }).join('');
     }
 
-    // ---- Render: Filtering System Chips ----
-    function renderFilterChips(activeFilter = 'all') {
+    // ---- Render: Filter Chips ----
+    function renderFilterChips(active = 'all') {
         const container = $('filterChips');
         if (!container) return;
 
         const filters = [
-            { label: 'All Cases', value: 'all' },
-            { label: 'SOS', value: 'sos' },
-            { label: 'Trapped', value: 'trapped' },
-            { label: 'Injured', value: 'injured' },
-            { label: 'Safe', value: 'safe' }
+            { value: 'all', label: 'All' },
+            { value: 'sos', label: 'SOS' },
+            { value: 'trapped', label: 'Trapped' },
+            { value: 'injured', label: 'Injured' },
+            { value: 'safe', label: 'Safe' },
+            { value: 'rescued', label: 'Rescued' },
         ];
 
         container.innerHTML = filters.map(f =>
-            `<button class="chip ${activeFilter === f.value ? 'active' : ''}" data-filter="${f.value}">${f.label}</button>`
+            `<button class="chip-filter ${f.value === active ? 'active' : ''}" data-filter="${f.value}">${f.label}</button>`
         ).join('');
     }
 
@@ -196,10 +231,13 @@ const UI = (function() {
     return {
         renderStats,
         renderNotifications,
+        renderPrioritySummary,
         renderVictims,
         renderFilterChips,
         renderMapStats,
-        updateClock
+        updateClock,
+        statusClass,
+        priorityLabel
     };
 
 })();

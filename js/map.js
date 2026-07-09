@@ -29,11 +29,23 @@ const MapModule = (function() {
         { color: 'var(--blue)', label: 'Rescued / Closed' },
     ];
 
+    function distanceFromBase(point) {
+        const lat = point.lat - BASE_POINT[0];
+        const lng = point.lng - BASE_POINT[1];
+        return Math.sqrt((lat * lat) + (lng * lng));
+    }
+
+    function nearestNeedPointId() {
+        return MOCK.mapPoints
+            .filter(point => point.type !== 'safe' && point.type !== 'rescued')
+            .sort((a, b) => distanceFromBase(a) - distanceFromBase(b))[0]?.id;
+    }
+
     function markerHtml(point) {
         const color = COLORS[point.type] || COLORS.safe;
         return `
             <div class="map-pin" style="--pin-color:${color};">
-                <i class="${point.icon}"></i>
+                ${Icon.svg(point.icon)}
             </div>
         `;
     }
@@ -43,7 +55,7 @@ const MapModule = (function() {
             <div class="map-popup">
                 <div class="map-popup__title">${point.title}</div>
                 <div class="map-popup__meta">${point.details}</div>
-                <div class="map-popup__route"><i class="fa-solid fa-route"></i> ${point.route}</div>
+                <div class="map-popup__route">${Icon.svg('fa-route')} ${point.route}</div>
             </div>
         `;
     }
@@ -66,15 +78,6 @@ const MapModule = (function() {
         }).addTo(mapInstance);
 
         addMarkers(MOCK.mapPoints);
-
-        L.circle(BASE_POINT, {
-            radius: 140,
-            color: '#4D94FF',
-            weight: 1,
-            dashArray: '6,6',
-            fill: false,
-            opacity: 0.45
-        }).addTo(mapInstance);
 
         addCenterLocationMarker();
 
@@ -125,7 +128,7 @@ const MapModule = (function() {
 
         const labelEl = document.getElementById('mapLocationLabel');
         if (labelEl) {
-            labelEl.textContent = 'My location: centered on the map';
+            labelEl.textContent = 'My location: active command position';
         }
     }
 
@@ -136,23 +139,31 @@ const MapModule = (function() {
         if (!entry) return;
 
         const { point, marker, color } = entry;
+        const shouldShowRoute = point.id === nearestNeedPointId();
 
         if (routeLayer) {
             routeLayer.remove();
             routeLayer = null;
         }
 
-        routeLayer = L.polyline([BASE_POINT, [point.lat, point.lng]], {
-            color,
-            weight: 3,
-            opacity: 0.9,
-            dashArray: '8,8'
-        }).addTo(mapInstance);
+        if (shouldShowRoute) {
+            routeLayer = L.polyline([BASE_POINT, [point.lat, point.lng]], {
+                color,
+                weight: 3,
+                opacity: 0.9,
+                dashArray: '8,8'
+            }).addTo(mapInstance);
 
-        mapInstance.fitBounds(routeLayer.getBounds().pad(0.28), {
-            animate: true,
-            duration: 0.35
-        });
+            mapInstance.fitBounds(routeLayer.getBounds().pad(0.28), {
+                animate: true,
+                duration: 0.35
+            });
+        } else {
+            mapInstance.setView([point.lat, point.lng], Math.max(mapInstance.getZoom(), 15), {
+                animate: true,
+                duration: 0.35
+            });
+        }
 
         if (openPopup) {
             marker.openPopup();

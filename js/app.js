@@ -59,6 +59,40 @@ const App = (function() {
         }
     }
 
+    // ---- Notification Bell Action ----
+    function reviewActiveAlerts() {
+        if (currentTab !== 'panel-overview') {
+            switchTab('panel-overview');
+        }
+
+        notifExpanded = true;
+        UI.renderNotifications(true);
+
+        const badge = document.querySelector('.notif-btn .badge');
+        if (badge) {
+            badge.style.display = 'none';
+        }
+
+        const toggle = document.getElementById('notifToggle');
+        if (toggle) {
+            toggle.textContent = 'Collapse';
+        }
+
+        setTimeout(() => {
+            const content = document.getElementById('mainContent');
+            const feed = document.getElementById('notifFeed');
+            if (content && feed) {
+                content.scrollTop = Math.max(0, feed.offsetTop - 12);
+            }
+
+            const firstAlert = document.querySelector('.notif-item[data-target-victim-id]');
+            if (firstAlert) {
+                firstAlert.classList.add('is-highlighted');
+                setTimeout(() => firstAlert.classList.remove('is-highlighted'), 1200);
+            }
+        }, 80);
+    }
+
     // ---- Map Legend Toggle ----
     function toggleMapLegend() {
         MapModule.toggleLegend();
@@ -110,7 +144,7 @@ const App = (function() {
     function setupNotificationBell() {
         const bell = document.getElementById('notifBell');
         if (bell) {
-            bell.addEventListener('click', toggleNotifications);
+            bell.addEventListener('click', reviewActiveAlerts);
         }
 
         const toggle = document.getElementById('notifToggle');
@@ -144,7 +178,7 @@ const App = (function() {
             const card = e.target.closest('.victim-card');
             if (!card) return;
 
-            const targetId = card.dataset.victimId;
+            const targetId = card.dataset.mapPointId || card.dataset.victimId;
             if (targetId) {
                 openMapTarget(targetId);
             }
@@ -173,6 +207,7 @@ const App = (function() {
         // Render all UI
         UI.renderStats();
         UI.renderNotifications(false);
+        UI.renderPrioritySummary();
         UI.renderVictims('all');
         UI.renderFilterChips('all');
         UI.renderMapStats();
@@ -197,6 +232,7 @@ const App = (function() {
         init,
         switchTab,
         toggleNotifications,
+        reviewActiveAlerts,
         toggleMapLegend
     };
 
